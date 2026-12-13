@@ -23,7 +23,9 @@ jobs:
       - name: Publish charts
         run: |
           mkdir -p assets
-          cp profile-3d-contrib/profile-gitblock.svg assets/contributions.svg
+          sed -e 's/\.fill-bg { fill: #ffffff; }/.fill-bg { fill: none; }/' \
+              -e 's/#00000f/#808890/g; s/#111133/#808890/g' \
+              profile-3d-contrib/profile-gitblock.svg > assets/contributions.svg
           curl -fsSL --retry 3 'https://github-readme-stats.vercel.app/api?username=LRolinx&show_icons=true&theme=radical' -o "$RUNNER_TEMP/stats.svg" || true
           if grep -q "LRolinx's GitHub Stats" "$RUNNER_TEMP/stats.svg"; then
             cp "$RUNNER_TEMP/stats.svg" assets/stats.svg
