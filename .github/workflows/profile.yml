@@ -1,0 +1,37 @@
+name: Profile charts
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/profile.yml']
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  charts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: yoshi389111/github-profile-3d-contrib@7d95e7d4cdc028dd1e1cbd957d65f35efb12ae39 # v0.9.3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+      - name: Publish charts
+        run: |
+          mkdir -p assets
+          cp profile-3d-contrib/profile-gitblock.svg assets/contributions.svg
+          curl -fsSL --retry 3 'https://github-readme-stats.vercel.app/api?username=LRolinx&show_icons=true&theme=radical' -o "$RUNNER_TEMP/stats.svg" || true
+          if grep -q "LRolinx's GitHub Stats" "$RUNNER_TEMP/stats.svg"; then
+            cp "$RUNNER_TEMP/stats.svg" assets/stats.svg
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/*.svg
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh GitHub profile charts'
+          git pull --rebase origin main
+          git push origin HEAD:main
